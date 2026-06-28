@@ -8,6 +8,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Keypad-navigable: tell the device this app works without a touchscreen so it
+         does not auto-enable the on-screen pointer (like the native keitai apps). -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
     <application
         android:name=".KeitaiApp"
         android:allowBackup="true"
