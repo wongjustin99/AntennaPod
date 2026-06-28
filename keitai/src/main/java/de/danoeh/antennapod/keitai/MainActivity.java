@@ -21,7 +21,8 @@ public class MainActivity extends AppCompatActivity {
     private static final int ROW_NOW_PLAYING = 0;
     private static final int ROW_ADD = 1;
     private static final int ROW_REFRESH = 2;
-    private static final int ROW_FEEDS_START = 3;
+    private static final int ROW_SETTINGS = 3;
+    private static final int ROW_FEEDS_START = 4;
 
     private TextView status;
     private ListView list;
@@ -49,6 +50,8 @@ public class MainActivity extends AppCompatActivity {
             addTestFeed();
         } else if (position == ROW_REFRESH) {
             loadFeeds();
+        } else if (position == ROW_SETTINGS) {
+            startActivity(new Intent(this, SettingsActivity.class));
         } else {
             Feed feed = feeds.get(position - ROW_FEEDS_START);
             Intent intent = new Intent(this, EpisodeListActivity.class);
@@ -78,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
             rows.add("▶ Now playing");
             rows.add("＋ Add ATP (atp.fm)");
             rows.add("↻ Refresh");
+            rows.add("⚙ Settings");
             for (Feed feed : loaded) {
                 rows.add(feed.getTitle() == null ? "(fetching…) " + feed.getDownloadUrl() : feed.getTitle());
             }

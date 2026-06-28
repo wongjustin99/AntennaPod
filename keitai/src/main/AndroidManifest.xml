@@ -34,6 +34,14 @@
             android:name=".NowPlayingActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SleepTimerActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
