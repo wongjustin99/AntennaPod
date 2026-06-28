@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.KeyEvent;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -90,6 +91,20 @@ public class NowPlayingActivity extends AppCompatActivity {
             controllerFuture = null;
         }
         controller = null;
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (controller != null) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                controller.seekTo(Math.max(0, controller.getCurrentPosition() - SEEK_MS));
+                return true;
+            } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                controller.seekTo(controller.getCurrentPosition() + SEEK_MS);
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void onControl(int position) {
