@@ -17,7 +17,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TEST_FEED_URL = "https://feeds.npr.org/510289/podcast.xml";
+    private static final String TEST_FEED_URL = "https://atp.fm/rss";
     private static final int ROW_NOW_PLAYING = 0;
     private static final int ROW_ADD = 1;
     private static final int ROW_REFRESH = 2;
@@ -76,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
             List<Feed> loaded = DBReader.getFeedList();
             List<String> rows = new ArrayList<>();
             rows.add("▶ Now playing");
-            rows.add("＋ Add Planet Money (test)");
+            rows.add("＋ Add ATP (atp.fm)");
             rows.add("↻ Refresh");
             for (Feed feed : loaded) {
                 rows.add(feed.getTitle() == null ? "(fetching…) " + feed.getDownloadUrl() : feed.getTitle());
