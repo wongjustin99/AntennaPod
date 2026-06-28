@@ -1,6 +1,7 @@
 package de.danoeh.antennapod.keitai;
 
 import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +17,7 @@ import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
+import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
 
 import java.util.Arrays;
 import java.util.List;
@@ -44,8 +46,7 @@ public class NowPlayingActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         status = findViewById(R.id.status);
         list = findViewById(R.id.list);
-        List<String> controls = Arrays.asList("⏯  Play / Pause", "⏪  Back 30s", "⏩  Forward 30s");
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls));
+        buildControls();
         list.setOnItemClickListener((parent, view, position, id) -> onControl(position));
     }
 
@@ -73,7 +74,18 @@ public class NowPlayingActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        buildControls();
         handler.post(ticker);
+    }
+
+    private void buildControls() {
+        String autoStatus = SleepTimerPreferences.autoEnable() ? "auto on" : "auto off";
+        List<String> controls = Arrays.asList(
+                "⏯  Play / Pause",
+                "⏪  Back 30s",
+                "⏩  Forward 30s",
+                "⏾  Sleep timer · " + autoStatus);
+        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls));
     }
 
     @Override
@@ -108,6 +120,10 @@ public class NowPlayingActivity extends AppCompatActivity {
     }
 
     private void onControl(int position) {
+        if (position == 3) {
+            startActivity(new Intent(this, SleepTimerActivity.class));
+            return;
+        }
         if (controller == null) {
             return;
         }
