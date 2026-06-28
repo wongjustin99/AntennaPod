@@ -64,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
         status.setText("Adding…");
         new Thread(() -> {
             Feed feed = new Feed(TEST_FEED_URL, null);
+            feed.setItems(new ArrayList<>());
             FeedDatabaseWriter.updateFeed(this, feed, false);
             FeedUpdateManager.getInstance().runOnce(this, feed);
             runOnUiThread(() -> {
