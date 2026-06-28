@@ -1,5 +1,6 @@
 package de.danoeh.antennapod.keitai;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
@@ -62,6 +63,6 @@ public class EpisodeListActivity extends AppCompatActivity {
                 .callEvenIfRunning(true)
                 .shouldStreamThisTime(true)
                 .start();
-        Toast.makeText(this, "Playing: " + item.getTitle(), Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, NowPlayingActivity.class));
     }
 }

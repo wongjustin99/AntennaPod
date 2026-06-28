@@ -1,0 +1,136 @@
+package de.danoeh.antennapod.keitai;
+
+import android.content.ComponentName;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.Player;
+import androidx.media3.session.MediaController;
+import androidx.media3.session.SessionToken;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.MoreExecutors;
+import de.danoeh.antennapod.playback.service.Media3PlaybackService;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+public class NowPlayingActivity extends AppCompatActivity {
+
+    private static final long SEEK_MS = 30000;
+
+    private TextView status;
+    private ListView list;
+    private MediaController controller;
+    private ListenableFuture<MediaController> controllerFuture;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            render();
+            handler.postDelayed(this, 500);
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        status = findViewById(R.id.status);
+        list = findViewById(R.id.list);
+        List<String> controls = Arrays.asList("⏯  Play / Pause", "⏪  Back 30s", "⏩  Forward 30s");
+        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls));
+        list.setOnItemClickListener((parent, view, position, id) -> onControl(position));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        SessionToken token = new SessionToken(this, new ComponentName(this, Media3PlaybackService.class));
+        controllerFuture = new MediaController.Builder(this, token).buildAsync();
+        controllerFuture.addListener(() -> {
+            try {
+                controller = controllerFuture.get();
+                controller.addListener(new Player.Listener() {
+                    @Override
+                    public void onEvents(Player player, Player.Events events) {
+                        render();
+                    }
+                });
+                render();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }, MoreExecutors.directExecutor());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.post(ticker);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(ticker);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        handler.removeCallbacks(ticker);
+        if (controllerFuture != null) {
+            MediaController.releaseFuture(controllerFuture);
+            controllerFuture = null;
+        }
+        controller = null;
+    }
+
+    private void onControl(int position) {
+        if (controller == null) {
+            return;
+        }
+        if (position == 0) {
+            if (controller.isPlaying()) {
+                controller.pause();
+            } else {
+                controller.play();
+            }
+        } else if (position == 1) {
+            controller.seekTo(Math.max(0, controller.getCurrentPosition() - SEEK_MS));
+        } else if (position == 2) {
+            controller.seekTo(controller.getCurrentPosition() + SEEK_MS);
+        }
+    }
+
+    private void render() {
+        if (controller == null) {
+            status.setText("Connecting…");
+            return;
+        }
+        MediaMetadata metadata = controller.getMediaMetadata();
+        CharSequence title = metadata.title;
+        if (title == null) {
+            status.setText("Nothing playing");
+            return;
+        }
+        String state = controller.isPlaying() ? "Playing" : "Paused";
+        status.setText(title + "\n"
+                + formatTime(controller.getCurrentPosition()) + " / " + formatTime(controller.getDuration())
+                + "  ·  " + state);
+    }
+
+    private static String formatTime(long ms) {
+        if (ms < 0) {
+            return "–:––";
+        }
+        long totalSeconds = ms / 1000;
+        return String.format(Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60);
+    }
+}

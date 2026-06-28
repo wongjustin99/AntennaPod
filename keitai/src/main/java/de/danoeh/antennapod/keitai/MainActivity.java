@@ -18,9 +18,10 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TEST_FEED_URL = "https://feeds.npr.org/510289/podcast.xml";
-    private static final int ROW_ADD = 0;
-    private static final int ROW_REFRESH = 1;
-    private static final int ROW_FEEDS_START = 2;
+    private static final int ROW_NOW_PLAYING = 0;
+    private static final int ROW_ADD = 1;
+    private static final int ROW_REFRESH = 2;
+    private static final int ROW_FEEDS_START = 3;
 
     private TextView status;
     private ListView list;
@@ -42,7 +43,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onRowSelected(int position) {
-        if (position == ROW_ADD) {
+        if (position == ROW_NOW_PLAYING) {
+            startActivity(new Intent(this, NowPlayingActivity.class));
+        } else if (position == ROW_ADD) {
             addTestFeed();
         } else if (position == ROW_REFRESH) {
             loadFeeds();
@@ -72,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             List<Feed> loaded = DBReader.getFeedList();
             List<String> rows = new ArrayList<>();
+            rows.add("▶ Now playing");
             rows.add("＋ Add Planet Money (test)");
             rows.add("↻ Refresh");
             for (Feed feed : loaded) {

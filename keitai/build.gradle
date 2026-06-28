@@ -41,4 +41,7 @@ dependencies {
     implementation libs.androidx.appcompat
     implementation libs.androidx.core
     implementation libs.google.material
+    implementation libs.eventbus
+    implementation libs.androidx.media3.common
+    implementation libs.androidx.media3.session
 }

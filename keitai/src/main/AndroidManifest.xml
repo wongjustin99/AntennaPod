@@ -30,6 +30,10 @@
             android:name=".EpisodeListActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".NowPlayingActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
