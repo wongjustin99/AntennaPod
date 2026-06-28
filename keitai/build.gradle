@@ -1,0 +1,42 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+apply from: "../common.gradle"
+apply from: "../playFlavor.gradle"
+
+android {
+    namespace "de.danoeh.antennapod.keitai"
+
+    defaultConfig {
+        applicationId "de.danoeh.antennapod.keitai"
+        versionCode 1
+        versionName "0.1"
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation project(':model')
+    implementation project(':storage:database')
+    implementation project(':storage:preferences')
+    implementation project(':net:common')
+    implementation project(':net:ssl')
+    implementation project(':net:download:service-interface')
+    implementation project(':net:download:service')
+    implementation project(':net:sync:service-interface')
+    implementation project(':net:sync:service')
+    implementation project(':ui:i18n')
+    implementation project(':ui:notifications')
+
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.core
+    implementation libs.google.material
+}
