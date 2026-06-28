@@ -33,6 +33,8 @@ dependencies {
     implementation project(':net:download:service')
     implementation project(':net:sync:service-interface')
     implementation project(':net:sync:service')
+    implementation project(':playback:base')
+    implementation project(':playback:service')
     implementation project(':ui:i18n')
     implementation project(':ui:notifications')
 

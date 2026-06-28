@@ -1,5 +1,6 @@
 package de.danoeh.antennapod.keitai;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
@@ -19,9 +20,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String TEST_FEED_URL = "https://feeds.npr.org/510289/podcast.xml";
     private static final int ROW_ADD = 0;
     private static final int ROW_REFRESH = 1;
+    private static final int ROW_FEEDS_START = 2;
 
     private TextView status;
     private ListView list;
+    private List<Feed> feeds = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +46,11 @@ public class MainActivity extends AppCompatActivity {
             addTestFeed();
         } else if (position == ROW_REFRESH) {
             loadFeeds();
+        } else {
+            Feed feed = feeds.get(position - ROW_FEEDS_START);
+            Intent intent = new Intent(this, EpisodeListActivity.class);
+            intent.putExtra(EpisodeListActivity.EXTRA_FEED_ID, feed.getId());
+            startActivity(intent);
         }
     }
 
@@ -62,16 +70,17 @@ public class MainActivity extends AppCompatActivity {
     private void loadFeeds() {
         status.setText("Loading…");
         new Thread(() -> {
-            List<Feed> feeds = DBReader.getFeedList();
+            List<Feed> loaded = DBReader.getFeedList();
             List<String> rows = new ArrayList<>();
             rows.add("＋ Add Planet Money (test)");
             rows.add("↻ Refresh");
-            for (Feed feed : feeds) {
+            for (Feed feed : loaded) {
                 rows.add(feed.getTitle() == null ? "(fetching…) " + feed.getDownloadUrl() : feed.getTitle());
             }
             runOnUiThread(() -> {
+                feeds = loaded;
                 list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
-                status.setText(feeds.size() + " subscriptions");
+                status.setText(loaded.size() + " subscriptions");
             });
         }).start();
     }
