@@ -33,6 +33,10 @@
         </activity>
 
         <activity
+            android:name=".AddPodcastActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".EpisodeListActivity"
             android:exported="false" />
 

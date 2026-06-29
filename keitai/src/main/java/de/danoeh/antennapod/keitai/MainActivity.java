@@ -5,19 +5,15 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
-import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.storage.database.DBReader;
-import de.danoeh.antennapod.storage.database.FeedDatabaseWriter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TEST_FEED_URL = "https://atp.fm/rss";
     private static final int ROW_NOW_PLAYING = 0;
     private static final int ROW_ADD = 1;
     private static final int ROW_REFRESH = 2;
@@ -47,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
         if (position == ROW_NOW_PLAYING) {
             startActivity(new Intent(this, NowPlayingActivity.class));
         } else if (position == ROW_ADD) {
-            addTestFeed();
+            startActivity(new Intent(this, AddPodcastActivity.class));
         } else if (position == ROW_REFRESH) {
             loadFeeds();
         } else if (position == ROW_SETTINGS) {
@@ -60,27 +56,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void addTestFeed() {
-        status.setText("Adding…");
-        new Thread(() -> {
-            Feed feed = new Feed(TEST_FEED_URL, null);
-            feed.setItems(new ArrayList<>());
-            FeedDatabaseWriter.updateFeed(this, feed, false);
-            FeedUpdateManager.getInstance().runOnce(this, feed);
-            runOnUiThread(() -> {
-                Toast.makeText(this, "Subscribed. Fetching in background…", Toast.LENGTH_SHORT).show();
-                loadFeeds();
-            });
-        }).start();
-    }
-
     private void loadFeeds() {
         status.setText("Loading…");
         new Thread(() -> {
             List<Feed> loaded = DBReader.getFeedList();
             List<String> rows = new ArrayList<>();
             rows.add("▶ Now playing");
-            rows.add("＋ Add ATP (atp.fm)");
+            rows.add("＋ Add podcast");
             rows.add("↻ Refresh");
             rows.add("⚙ Settings");
             for (Feed feed : loaded) {

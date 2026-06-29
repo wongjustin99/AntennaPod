@@ -33,6 +33,7 @@ dependencies {
     implementation project(':net:download:service')
     implementation project(':net:sync:service-interface')
     implementation project(':net:sync:service')
+    implementation project(':net:discovery')
     implementation project(':playback:base')
     implementation project(':playback:service')
     implementation project(':ui:i18n')
@@ -42,6 +43,7 @@ dependencies {
     implementation libs.androidx.core
     implementation libs.google.material
     implementation libs.eventbus
+    implementation libs.rxjava
     implementation libs.androidx.media3.common
     implementation libs.androidx.media3.session
 }
