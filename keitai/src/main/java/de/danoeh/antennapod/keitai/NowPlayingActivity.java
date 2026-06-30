@@ -27,7 +27,8 @@ public class NowPlayingActivity extends AppCompatActivity {
 
     private static final long SEEK_MS = 30000;
 
-    private TextView status;
+    private TextView npTitle;
+    private TextView npTime;
     private ListView list;
     private MediaController controller;
     private ListenableFuture<MediaController> controllerFuture;
@@ -43,8 +44,9 @@ public class NowPlayingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        status = findViewById(R.id.status);
+        setContentView(R.layout.activity_now_playing);
+        npTitle = findViewById(R.id.npTitle);
+        npTime = findViewById(R.id.npTime);
         list = findViewById(R.id.list);
         buildControls();
         list.setOnItemClickListener((parent, view, position, id) -> onControl(position));
@@ -142,19 +144,21 @@ public class NowPlayingActivity extends AppCompatActivity {
 
     private void render() {
         if (controller == null) {
-            status.setText("Connecting…");
+            npTitle.setText("Connecting…");
+            npTime.setText("–:–– / –:––");
             return;
         }
         MediaMetadata metadata = controller.getMediaMetadata();
         CharSequence title = metadata.title;
         if (title == null) {
-            status.setText("Nothing playing");
+            npTitle.setText("Nothing playing");
+            npTime.setText("–:–– / –:––");
             return;
         }
+        npTitle.setText(title);
         String state = controller.isPlaying() ? "Playing" : "Paused";
-        status.setText(title + "\n"
-                + formatTime(controller.getCurrentPosition()) + " / " + formatTime(controller.getDuration())
-                + "  ·  " + state);
+        npTime.setText(formatTime(controller.getCurrentPosition()) + " / "
+                + formatTime(controller.getDuration()) + "  ·  " + state);
     }
 
     private static String formatTime(long ms) {
