@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
+import de.danoeh.antennapod.model.feed.FeedMedia;
+import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -21,6 +23,7 @@ import java.util.List;
 public class EpisodeListActivity extends AppCompatActivity {
 
     public static final String EXTRA_FEED_ID = "feedId";
+    private static final int KEEP_DOWNLOADED = 5;
 
     private TextView status;
     private ListView list;
@@ -49,10 +52,14 @@ public class EpisodeListActivity extends AppCompatActivity {
         new Thread(() -> {
             Feed feed = DBReader.getFeed(feedId, false, 0, Integer.MAX_VALUE);
             List<FeedItem> loaded = feed == null ? new ArrayList<>() : feed.getItems();
+            if (feed != null) {
+                OfflineDownloads.keepLatest(this, feed, KEEP_DOWNLOADED);
+            }
+            DownloadServiceInterface downloads = DownloadServiceInterface.get();
             List<String> rows = new ArrayList<>();
             rows.add("↻ Get new episodes");
             for (FeedItem item : loaded) {
-                rows.add(item.getTitle());
+                rows.add(downloadMark(item, downloads) + item.getTitle());
             }
             runOnUiThread(() -> {
                 items = loaded;
@@ -86,14 +93,31 @@ public class EpisodeListActivity extends AppCompatActivity {
             return;
         }
         FeedItem item = items.get(index);
-        if (item.getMedia() == null) {
+        FeedMedia media = item.getMedia();
+        if (media == null) {
             Toast.makeText(this, "No media for this episode", Toast.LENGTH_SHORT).show();
             return;
         }
-        new PlaybackServiceStarter(this, item.getMedia())
-                .callEvenIfRunning(true)
-                .shouldStreamThisTime(true)
-                .start();
+        // Play the downloaded file if we have it (works offline); otherwise stream.
+        PlaybackServiceStarter starter = new PlaybackServiceStarter(this, media).callEvenIfRunning(true);
+        if (!media.isDownloaded()) {
+            starter.shouldStreamThisTime(true);
+        }
+        starter.start();
         startActivity(new Intent(this, NowPlayingActivity.class));
+    }
+
+    private static String downloadMark(FeedItem item, DownloadServiceInterface downloads) {
+        FeedMedia media = item.getMedia();
+        if (media == null) {
+            return "";
+        }
+        if (media.isDownloaded()) {
+            return "⬇ ";
+        }
+        if (downloads != null && downloads.isDownloadingEpisode(media.getDownloadUrl())) {
+            return "… ";
+        }
+        return "";
     }
 }
