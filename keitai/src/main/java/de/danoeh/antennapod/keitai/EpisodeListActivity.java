@@ -15,8 +15,10 @@ import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.net.common.NetworkUtils;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
+import de.danoeh.antennapod.playback.service.PlaybackService;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.DBReader;
+import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,10 +59,12 @@ public class EpisodeListActivity extends AppCompatActivity {
                 OfflineDownloads.keepLatest(this, feed, KEEP_DOWNLOADED);
             }
             DownloadServiceInterface downloads = DownloadServiceInterface.get();
+            long playingMediaId = PlaybackService.isRunning
+                    ? PlaybackPreferences.getCurrentlyPlayingFeedMediaId() : -1;
             List<String> rows = new ArrayList<>();
             rows.add("↻ Get new episodes");
             for (FeedItem item : loaded) {
-                rows.add(downloadMark(item, downloads) + item.getTitle());
+                rows.add(rowMark(item, downloads, playingMediaId) + item.getTitle());
             }
             runOnUiThread(() -> {
                 items = loaded;
@@ -114,10 +118,13 @@ public class EpisodeListActivity extends AppCompatActivity {
         startActivity(new Intent(this, NowPlayingActivity.class));
     }
 
-    private static String downloadMark(FeedItem item, DownloadServiceInterface downloads) {
+    private static String rowMark(FeedItem item, DownloadServiceInterface downloads, long playingMediaId) {
         FeedMedia media = item.getMedia();
         if (media == null) {
             return "";
+        }
+        if (media.getId() == playingMediaId) {
+            return "🔊 ";
         }
         if (media.isDownloaded()) {
             return "⬇ ";
