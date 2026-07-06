@@ -16,9 +16,13 @@ import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
+import de.danoeh.antennapod.event.playback.SleepTimerUpdatedEvent;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
-import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -32,11 +36,16 @@ public class NowPlayingActivity extends AppCompatActivity {
     private ListView list;
     private MediaController controller;
     private ListenableFuture<MediaController> controllerFuture;
+    private long sleepTimerMillis = -1;
+    private final List<String> controls = new ArrayList<>(Arrays.asList(
+            "▶  Play", "⏪  Back 30s", "⏩  Forward 30s", "⏰  Sleep timer"));
+    private ArrayAdapter<String> controlsAdapter;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
             render();
+            updateControls();
             handler.postDelayed(this, 500);
         }
     };
@@ -48,13 +57,16 @@ public class NowPlayingActivity extends AppCompatActivity {
         npTitle = findViewById(R.id.npTitle);
         npTime = findViewById(R.id.npTime);
         list = findViewById(R.id.list);
-        buildControls();
+        controlsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls);
+        list.setAdapter(controlsAdapter);
+        updateControls();
         list.setOnItemClickListener((parent, view, position, id) -> onControl(position));
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        EventBus.getDefault().register(this);
         SessionToken token = new SessionToken(this, new ComponentName(this, Media3PlaybackService.class));
         controllerFuture = new MediaController.Builder(this, token).buildAsync();
         controllerFuture.addListener(() -> {
@@ -76,18 +88,25 @@ public class NowPlayingActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        buildControls();
         handler.post(ticker);
     }
 
-    private void buildControls() {
-        String autoStatus = SleepTimerPreferences.autoEnable() ? "auto on" : "auto off";
-        List<String> controls = Arrays.asList(
-                "⏯  Play / Pause",
-                "⏪  Back 30s",
-                "⏩  Forward 30s",
-                "⏾  Sleep timer · " + autoStatus);
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls));
+    private void updateControls() {
+        boolean playing = controller != null && controller.isPlaying();
+        controls.set(0, playing ? "⏸  Pause" : "▶  Play");
+        if (sleepTimerMillis > 0) {
+            long minutes = (sleepTimerMillis + 59_999) / 60_000;
+            controls.set(3, "⏰  Sleeps in " + minutes + " min");
+        } else {
+            controls.set(3, "⏰  Sleep timer");
+        }
+        controlsAdapter.notifyDataSetChanged();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
+    public void onSleepTimerUpdated(SleepTimerUpdatedEvent event) {
+        sleepTimerMillis = (event.isOver() || event.isCancelled()) ? -1 : event.getMillisTimeLeft();
+        updateControls();
     }
 
     @Override
@@ -99,6 +118,7 @@ public class NowPlayingActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        EventBus.getDefault().unregister(this);
         handler.removeCallbacks(ticker);
         if (controllerFuture != null) {
             MediaController.releaseFuture(controllerFuture);
