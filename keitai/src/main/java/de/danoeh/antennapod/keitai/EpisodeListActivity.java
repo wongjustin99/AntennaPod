@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
+import de.danoeh.antennapod.net.common.NetworkUtils;
 import de.danoeh.antennapod.net.download.serviceinterface.DownloadServiceInterface;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
@@ -98,9 +99,15 @@ public class EpisodeListActivity extends AppCompatActivity {
             Toast.makeText(this, "No media for this episode", Toast.LENGTH_SHORT).show();
             return;
         }
-        // Play the downloaded file if we have it (works offline); otherwise stream.
+        boolean downloaded = media.isDownloaded();
+        // Play the downloaded file if we have it (works offline). Otherwise we need the
+        // network to stream/download — if there's none, say so instead of failing silently.
+        if (!downloaded && !NetworkUtils.networkAvailable()) {
+            Toast.makeText(this, "Offline — can't download this episode", Toast.LENGTH_SHORT).show();
+            return;
+        }
         PlaybackServiceStarter starter = new PlaybackServiceStarter(this, media).callEvenIfRunning(true);
-        if (!media.isDownloaded()) {
+        if (!downloaded) {
             starter.shouldStreamThisTime(true);
         }
         starter.start();
