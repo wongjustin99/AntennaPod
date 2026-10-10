@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +17,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 import de.danoeh.antennapod.event.playback.SleepTimerUpdatedEvent;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
+import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -39,7 +39,7 @@ public class NowPlayingActivity extends AppCompatActivity {
     private long sleepTimerMillis = -1;
     private final List<String> controls = new ArrayList<>(Arrays.asList(
             "▶  Play", "⏪  Back 30s", "⏩  Forward 30s", "⏰  Sleep timer"));
-    private ArrayAdapter<String> controlsAdapter;
+    private EvenRowMenuAdapter<String> controlsAdapter;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override
@@ -57,8 +57,9 @@ public class NowPlayingActivity extends AppCompatActivity {
         npTitle = findViewById(R.id.npTitle);
         npTime = findViewById(R.id.npTime);
         list = findViewById(R.id.list);
-        controlsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, controls);
+        controlsAdapter = new EvenRowMenuAdapter<>(this, controls);
         list.setAdapter(controlsAdapter);
+        controlsAdapter.fitTo(list);
         updateControls();
         list.setOnItemClickListener((parent, view, position, id) -> onControl(position));
     }
@@ -100,7 +101,7 @@ public class NowPlayingActivity extends AppCompatActivity {
         } else {
             controls.set(3, "⏰  Sleep timer");
         }
-        controlsAdapter.notifyDataSetChanged();
+        controlsAdapter.submitItems(controls);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)

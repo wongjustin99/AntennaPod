@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,6 +18,7 @@ import de.danoeh.antennapod.playback.service.PlaybackService;
 import de.danoeh.antennapod.playback.service.PlaybackServiceStarter;
 import de.danoeh.antennapod.storage.database.DBReader;
 import de.danoeh.antennapod.storage.preferences.PlaybackPreferences;
+import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,7 +68,9 @@ public class EpisodeListActivity extends AppCompatActivity {
             }
             runOnUiThread(() -> {
                 items = loaded;
-                list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
+                EvenRowMenuAdapter<String> adapter = new EvenRowMenuAdapter<>(this, rows);
+                list.setAdapter(adapter);
+                adapter.fitTo(list);
                 status.setText(feed == null ? "Feed not found" : feed.getTitle());
             });
         }).start();
