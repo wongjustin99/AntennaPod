@@ -2,11 +2,11 @@ package de.danoeh.antennapod.keitai;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
+import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 import de.danoeh.antennapod.storage.database.DBReader;
 
 import java.util.ArrayList;
@@ -66,7 +66,9 @@ public class MainActivity extends AppCompatActivity {
             }
             runOnUiThread(() -> {
                 feeds = loaded;
-                list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
+                EvenRowMenuAdapter<String> adapter = new EvenRowMenuAdapter<>(this, rows);
+                list.setAdapter(adapter);
+                adapter.fitTo(list);
                 status.setText(loaded.size() + " subscriptions");
             });
         }).start();

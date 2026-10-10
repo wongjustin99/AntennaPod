@@ -9,6 +9,7 @@ android {
 
     defaultConfig {
         applicationId "de.danoeh.antennapod.keitai"
+        minSdk 29
         versionCode 1
         versionName "0.1"
     }
@@ -24,6 +25,8 @@ android {
 }
 
 dependencies {
+    implementation "dev.keitai:devkit-core:0.1.0-SNAPSHOT"
+
     implementation project(':event')
     implementation project(':model')
     implementation project(':storage:database')

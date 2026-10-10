@@ -1,7 +1,6 @@
 # Keitai design language (working doc)
 
-The current `:keitai` UI is the **interaction skeleton**, not the skin: plain
-`ListView`s with `simple_list_item_1`, the default theme, no custom type/color.
+The current `:keitai` UI is an **interaction skeleton** being migrated to Keitai Dev Kit. The home screen now uses the shared Silver Blue theme and evenly divided menu rows; the remaining screens still use plain `ListView`s.
 This doc is where the **hand-designed** keitai visual style gets defined. You
 drive the visual design; the sections below are the shared framework, the hard
 constraints (so designs stay buildable), keitai conventions to draw from, and a
@@ -12,8 +11,8 @@ per-screen baseline + space for your mockups.
 ---
 
 ## 1. Hard constraints (design within these)
-- **Screen:** Kyocera KYF42 ≈ **480×854 px @ 280dpi ≈ 274dp wide**. Small.
-  Design at this real size — assume ~13–16 readable rows max.
+- **Screen:** Kyocera KYF42 is **480×854 px at 240dpi, about 320dp wide**. Small.
+  Row capacity changes with the selected text preset; never show partial rows.
 - **Input:** D-pad (up/down = move, OK/center = select, left/right currently
   ±30s on now-playing) + **numeric keypad** + the phone's soft keys. **No touch**
   (the on-screen pointer is off; toggled by long-press F3).
@@ -53,7 +52,7 @@ Each screen shows roughly what's on it today. Replace the "Redesign" block with
 your mockup (ASCII is fine; or link a sketch).
 
 ### 4.1 Home (`MainActivity`)
-Current:
+Current (migrated to Keitai Dev Kit):
 ```
 N subscriptions
   ▶ Now playing
