@@ -7,7 +7,6 @@ import android.os.Looper;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.model.feed.FeedItem;
 import de.danoeh.antennapod.model.feed.FeedMedia;
@@ -23,7 +22,11 @@ import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EpisodeListActivity extends AppCompatActivity {
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_feed_not_found;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_fetching_episodes;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_loading;
+
+public class EpisodeListActivity extends KeitaiActivity {
 
     public static final String EXTRA_FEED_ID = "feedId";
     private static final int KEEP_DOWNLOADED = 5;
@@ -51,7 +54,7 @@ public class EpisodeListActivity extends AppCompatActivity {
     }
 
     private void loadEpisodes() {
-        status.setText("Loading…");
+        status.setText(keitai_loading);
         new Thread(() -> {
             Feed feed = DBReader.getFeed(feedId, false, 0, Integer.MAX_VALUE);
             List<FeedItem> loaded = feed == null ? new ArrayList<>() : feed.getItems();
@@ -71,7 +74,7 @@ public class EpisodeListActivity extends AppCompatActivity {
                 EvenRowMenuAdapter<String> adapter = new EvenRowMenuAdapter<>(this, rows);
                 list.setAdapter(adapter);
                 adapter.fitTo(list);
-                status.setText(feed == null ? "Feed not found" : feed.getTitle());
+                status.setText(feed == null ? getString(keitai_feed_not_found) : feed.getTitle());
             });
         }).start();
     }
@@ -85,7 +88,7 @@ public class EpisodeListActivity extends AppCompatActivity {
     }
 
     private void refresh() {
-        status.setText("Fetching new episodes…");
+        status.setText(keitai_fetching_episodes);
         new Thread(() -> {
             Feed feed = DBReader.getFeed(feedId, false, 0, Integer.MAX_VALUE);
             if (feed != null) {

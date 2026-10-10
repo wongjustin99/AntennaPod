@@ -8,7 +8,6 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.widget.ListView;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
@@ -27,7 +26,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-public class NowPlayingActivity extends AppCompatActivity {
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_connecting;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_nothing_playing;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_paused;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_playback_status;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_playing;
+
+public class NowPlayingActivity extends KeitaiActivity {
 
     private static final long SEEK_MS = 30000;
 
@@ -165,21 +170,21 @@ public class NowPlayingActivity extends AppCompatActivity {
 
     private void render() {
         if (controller == null) {
-            npTitle.setText("Connecting…");
+            npTitle.setText(keitai_connecting);
             npTime.setText("–:–– / –:––");
             return;
         }
         MediaMetadata metadata = controller.getMediaMetadata();
         CharSequence title = metadata.title;
         if (title == null) {
-            npTitle.setText("Nothing playing");
+            npTitle.setText(keitai_nothing_playing);
             npTime.setText("–:–– / –:––");
             return;
         }
         npTitle.setText(title);
-        String state = controller.isPlaying() ? "Playing" : "Paused";
-        npTime.setText(formatTime(controller.getCurrentPosition()) + " / "
-                + formatTime(controller.getDuration()) + "  ·  " + state);
+        String state = getString(controller.isPlaying() ? keitai_playing : keitai_paused);
+        npTime.setText(getString(keitai_playback_status,
+                formatTime(controller.getCurrentPosition()), formatTime(controller.getDuration()), state));
     }
 
     private static String formatTime(long ms) {

@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ListView;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
 import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 import de.danoeh.antennapod.storage.database.DBReader;
@@ -12,7 +11,10 @@ import de.danoeh.antennapod.storage.database.DBReader;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends AppCompatActivity {
+import static de.danoeh.antennapod.ui.i18n.R.plurals.keitai_subscriptions;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_loading;
+
+public class MainActivity extends KeitaiActivity {
 
     private static final int ROW_NOW_PLAYING = 0;
     private static final int ROW_ADD = 1;
@@ -54,9 +56,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadFeeds() {
-        status.setText("Loading…");
+        status.setText(keitai_loading);
         new Thread(() -> {
-            List<Feed> loaded = DBReader.getFeedList();
+            final List<Feed> loaded = DBReader.getFeedList();
             List<String> rows = new ArrayList<>();
             rows.add("▶ Now playing");
             rows.add("＋ Add podcast");
@@ -69,7 +71,8 @@ public class MainActivity extends AppCompatActivity {
                 EvenRowMenuAdapter<String> adapter = new EvenRowMenuAdapter<>(this, rows);
                 list.setAdapter(adapter);
                 adapter.fitTo(list);
-                status.setText(loaded.size() + " subscriptions");
+                status.setText(getResources().getQuantityString(
+                        keitai_subscriptions, loaded.size(), loaded.size()));
             });
         }).start();
     }

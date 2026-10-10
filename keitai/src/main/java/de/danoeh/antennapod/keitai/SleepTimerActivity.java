@@ -2,11 +2,9 @@ package de.danoeh.antennapod.keitai;
 
 import android.content.ComponentName;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -14,12 +12,15 @@ import com.google.common.util.concurrent.MoreExecutors;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
 import de.danoeh.antennapod.playback.service.internal.MediaLibrarySessionCallback;
 import de.danoeh.antennapod.storage.preferences.SleepTimerPreferences;
+import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public class SleepTimerActivity extends AppCompatActivity {
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_sleep_timer;
+
+public class SleepTimerActivity extends KeitaiActivity {
 
     private static final int[] DURATIONS = {15, 30, 45, 60};
     private static final int AUTO_DEFAULT_MINUTES = 30;
@@ -35,7 +36,7 @@ public class SleepTimerActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         status = findViewById(R.id.status);
         list = findViewById(R.id.list);
-        status.setText("Sleep timer");
+        status.setText(keitai_sleep_timer);
         list.setOnItemClickListener((parent, view, position, id) -> onRowSelected(position));
         renderList();
     }
@@ -72,7 +73,9 @@ public class SleepTimerActivity extends AppCompatActivity {
         rows.add("Stop timer");
         rows.add("Auto-start on playback: "
                 + (SleepTimerPreferences.autoEnable() ? "On (" + AUTO_DEFAULT_MINUTES + " min)" : "Off"));
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
+        EvenRowMenuAdapter<String> adapter = new EvenRowMenuAdapter<>(this, rows);
+        list.setAdapter(adapter);
+        adapter.fitTo(list);
     }
 
     private void onRowSelected(int position) {

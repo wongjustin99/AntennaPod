@@ -1042,6 +1042,30 @@
     <string name="echo_share_heading">My favorite podcasts</string>
     <string name="echo_share">My year %d in podcasts. #AntennaPodEcho</string>
 
+    <!-- Keitai -->
+    <string name="keitai_theme_format" tools:ignore="UnusedResources">Theme: %1$s</string>
+    <string name="keitai_theme_silver_blue" tools:ignore="UnusedResources">Silver Blue</string>
+    <string name="keitai_theme_midnight_purple" tools:ignore="UnusedResources">Midnight Purple</string>
+    <string name="keitai_text_size_format" tools:ignore="UnusedResources">Text size: %1$s</string>
+    <string name="keitai_text_size_small" tools:ignore="UnusedResources">Small</string>
+    <string name="keitai_text_size_standard" tools:ignore="UnusedResources">Standard</string>
+    <string name="keitai_text_size_large" tools:ignore="UnusedResources">Large</string>
+    <string name="keitai_podcast_query_hint" tools:ignore="UnusedResources">Podcast name or RSS URL</string>
+    <string name="keitai_loading" tools:ignore="UnusedResources">Loading…</string>
+    <string name="keitai_fetching_episodes" tools:ignore="UnusedResources">Fetching new episodes…</string>
+    <string name="keitai_feed_not_found" tools:ignore="UnusedResources">Feed not found</string>
+    <plurals name="keitai_subscriptions" tools:ignore="UnusedResources">
+        <item quantity="one">%d subscription</item>
+        <item quantity="other">%d subscriptions</item>
+    </plurals>
+    <string name="keitai_connecting" tools:ignore="UnusedResources">Connecting…</string>
+    <string name="keitai_nothing_playing" tools:ignore="UnusedResources">Nothing playing</string>
+    <string name="keitai_playing" tools:ignore="UnusedResources">Playing</string>
+    <string name="keitai_paused" tools:ignore="UnusedResources">Paused</string>
+    <string name="keitai_playback_status" tools:ignore="UnusedResources">%1$s / %2$s · %3$s</string>
+    <string name="keitai_settings" tools:ignore="UnusedResources">Settings</string>
+    <string name="keitai_sleep_timer" tools:ignore="UnusedResources">Sleep timer</string>
+
     <!-- WearOS specific strings (unused in main app module, so we need to suppress the warnings) -->
     <string name="wearos_connected_to" tools:ignore="UnusedResources">Connected to %s</string>
     <string name="wearos_version" tools:ignore="UnusedResources">Version %s</string>

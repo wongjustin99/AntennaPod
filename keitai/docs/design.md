@@ -1,6 +1,6 @@
 # Keitai design language (working doc)
 
-The current `:keitai` UI is an **interaction skeleton** being migrated to Keitai Dev Kit. The home screen now uses the shared Silver Blue theme and evenly divided menu rows; the remaining screens still use plain `ListView`s.
+The current `:keitai` UI uses Keitai Dev Kit across its home, subscription, playback, add-podcast, settings, and sleep-timer screens. Shared themes, text presets, focus states, and evenly divided rows now provide the common visual system.
 This doc is where the **hand-designed** keitai visual style gets defined. You
 drive the visual design; the sections below are the shared framework, the hard
 constraints (so designs stay buildable), keitai conventions to draw from, and a
@@ -35,17 +35,13 @@ Classic Japanese feature-phone / garake UI patterns worth stealing:
   (`1:23 / 45:06`).
 - Minimal chrome, information-dense but calm.
 
-## 3. Visual system — TO DESIGN
-- **Palette:** ___ (high contrast for a small/sunlit screen; consider a dark
-  scheme; define focus/selection color)
-- **Typography:** ___ (font family — pixel/mono/clean sans; sizes; weights;
-  tabular numerals for time)
-- **Focus/selection style:** ___ (inverted bar? accent fill? left edge marker?)
-- **Row anatomy:** ___ (number prefix · title · optional secondary line · status
-  glyphs e.g. ▸ played / ⬇ downloaded / ‖ in-progress)
-- **Header & footer:** ___ (title bar contents; soft-key label bar contents per
-  screen)
-- **Icons/glyphs:** ___ (use unicode glyphs, a bundled icon font, or none)
+## 3. Visual system
+- **Palettes:** Silver Blue and Midnight Purple semantic resource themes.
+- **Typography:** Small, Standard, and Large presets that preserve complete rows.
+- **Focus/selection:** full-row accent fill with contrasting text.
+- **Rows:** single-line labels, minimal horizontal padding, ellipsis, and optional status glyphs.
+- **Headers:** semantic high-contrast title regions.
+- **Icons/glyphs:** existing Unicode control and status glyphs.
 
 ## 4. Screens — current baseline → your redesign
 Each screen shows roughly what's on it today. Replace the "Redesign" block with

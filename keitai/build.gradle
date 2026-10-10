@@ -14,6 +14,10 @@ android {
         versionName "0.1"
     }
 
+    lint {
+        checkDependencies false
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
@@ -25,7 +29,7 @@ android {
 }
 
 dependencies {
-    implementation "dev.keitai:devkit-core:0.1.0-SNAPSHOT"
+    implementation libs.keitai.devkit.core
 
     implementation project(':event')
     implementation project(':model')

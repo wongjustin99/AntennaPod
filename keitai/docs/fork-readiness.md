@@ -37,8 +37,11 @@ so merging upstream stays nearly conflict-free.
       flavor with `missingDimensionStrategy 'market', 'free'` and stop applying
       `playFlavor.gradle` (verify dependency matching still resolves).
 - [ ] **versionCode / versionName** — own scheme (currently `1` / `"0.1"`).
-- [ ] **SDK** — `minSdk 23`, `targetSdk 36` (from `common.gradle`). Fine for the
-      KYF42 (Android 10).
+- [ ] **Keitai Dev Kit dependency** — local development uses
+      `dev.keitai:devkit-core:0.1.0-SNAPSHOT` from `mavenLocal()`. Publish a
+      versioned artifact to a reproducible remote repository before CI or release builds.
+- [ ] **SDK** — the keitai app overrides `minSdk` to 29 for the KYF42 and inherits
+      `targetSdk 36` from `common.gradle`.
 
 ## 4. Tracking upstream AntennaPod
 - [ ] Add upstream as a remote:

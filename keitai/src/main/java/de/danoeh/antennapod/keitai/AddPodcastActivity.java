@@ -1,21 +1,20 @@
 package de.danoeh.antennapod.keitai;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 import de.danoeh.antennapod.model.feed.Feed;
 import de.danoeh.antennapod.net.discovery.ItunesPodcastSearcher;
 import de.danoeh.antennapod.net.discovery.PodcastSearchResult;
 import de.danoeh.antennapod.net.download.serviceinterface.FeedUpdateManager;
 import de.danoeh.antennapod.storage.database.FeedDatabaseWriter;
+import dev.keitai.devkit.menu.EvenRowMenuAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddPodcastActivity extends AppCompatActivity {
+public class AddPodcastActivity extends KeitaiActivity {
 
     private static final int ROW_SEARCH = 0;
     private static final int ROW_URL = 1;
@@ -23,6 +22,7 @@ public class AddPodcastActivity extends AppCompatActivity {
 
     private EditText query;
     private ListView list;
+    private EvenRowMenuAdapter<String> adapter;
     private List<PodcastSearchResult> results = new ArrayList<>();
 
     @Override
@@ -31,6 +31,9 @@ public class AddPodcastActivity extends AppCompatActivity {
         setContentView(R.layout.activity_add_podcast);
         query = findViewById(R.id.query);
         list = findViewById(R.id.list);
+        adapter = new EvenRowMenuAdapter<>(this, new ArrayList<>());
+        list.setAdapter(adapter);
+        adapter.fitTo(list);
         list.setOnItemClickListener((parent, view, position, id) -> onRowSelected(position));
         render();
     }
@@ -42,7 +45,7 @@ public class AddPodcastActivity extends AppCompatActivity {
         for (PodcastSearchResult result : results) {
             rows.add("• " + result.title);
         }
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
+        adapter.submitItems(rows);
     }
 
     private void onRowSelected(int position) {
