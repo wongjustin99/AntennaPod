@@ -3,6 +3,7 @@ package de.danoeh.antennapod.playback.service;
 import android.content.Context;
 import androidx.media3.common.C;
 import androidx.media3.common.DeviceInfo;
+import androidx.media3.common.Player;
 import de.danoeh.antennapod.model.feed.FeedMedia;
 import de.danoeh.antennapod.playback.base.MediaItemAdapter;
 
@@ -25,6 +26,9 @@ public class PlaybackServiceStarter {
         PlaybackController.bindToMedia3Service(context, controller -> {
             if (controller.getCurrentMediaItem() != null
                     && ("" + media.getId()).equals(controller.getCurrentMediaItem().mediaId)) {
+                if (controller.getPlaybackState() == Player.STATE_IDLE) {
+                    controller.prepare();
+                }
                 controller.play();
                 if (startPositionMs != C.TIME_UNSET) {
                     controller.seekTo(startPositionMs);
