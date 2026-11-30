@@ -91,15 +91,18 @@ public class SleepTimerActivity extends KeitaiActivity {
     private void startTimer(int minutes) {
         SleepTimerPreferences.setLastTimer(String.valueOf(minutes));
         if (controller == null) {
+            KeitaiDiagnostics.recordWarn("sleep_timer_set_no_controller", "minutes=" + minutes);
             Toast.makeText(this, "Start playback first", Toast.LENGTH_SHORT).show();
             return;
         }
+        KeitaiDiagnostics.record("sleep_timer_set", "minutes=" + minutes);
         controller.sendCustomCommand(MediaLibrarySessionCallback.SESSION_COMMAND_SET_SLEEP_TIMER,
                 MediaLibrarySessionCallback.createBundle(TimeUnit.MINUTES.toMillis(minutes)));
         Toast.makeText(this, "Sleep timer: " + minutes + " min", Toast.LENGTH_SHORT).show();
     }
 
     private void stopTimer() {
+        KeitaiDiagnostics.record("sleep_timer_stop", "hasController=" + (controller != null));
         if (controller != null) {
             controller.sendCustomCommand(MediaLibrarySessionCallback.SESSION_COMMAND_DISABLE_SLEEP_TIMER,
                     Bundle.EMPTY);
@@ -110,6 +113,7 @@ public class SleepTimerActivity extends KeitaiActivity {
     private void toggleAuto() {
         boolean enable = !SleepTimerPreferences.autoEnable();
         SleepTimerPreferences.setAutoEnable(enable);
+        KeitaiDiagnostics.record("sleep_timer_auto_toggle", "enable=" + enable);
         if (enable) {
             SleepTimerPreferences.setLastTimer(String.valueOf(AUTO_DEFAULT_MINUTES));
             SleepTimerPreferences.setAutoEnableFrom(0);

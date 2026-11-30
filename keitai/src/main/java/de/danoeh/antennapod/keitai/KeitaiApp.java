@@ -8,5 +8,6 @@ public class KeitaiApp extends Application {
     public void onCreate() {
         super.onCreate();
         KeitaiClientConfigurator.initialize(this);
+        KeitaiDiagnostics.init(this);
     }
 }

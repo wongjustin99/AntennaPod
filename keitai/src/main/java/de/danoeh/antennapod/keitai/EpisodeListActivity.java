@@ -109,9 +109,15 @@ public class EpisodeListActivity extends KeitaiActivity {
             return;
         }
         boolean downloaded = media.isDownloaded();
+        boolean network = NetworkUtils.networkAvailable();
+        KeitaiDiagnostics.record("play_episode",
+                "mediaId=" + media.getId()
+                        + " downloaded=" + downloaded
+                        + " network=" + network
+                        + " serviceRunning=" + PlaybackService.isRunning);
         // Play the downloaded file if we have it (works offline). Otherwise we need the
         // network to stream/download — if there's none, say so instead of failing silently.
-        if (!downloaded && !NetworkUtils.networkAvailable()) {
+        if (!downloaded && !network) {
             Toast.makeText(this, "Offline — can't download this episode", Toast.LENGTH_SHORT).show();
             return;
         }

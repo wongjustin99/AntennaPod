@@ -8,12 +8,19 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
+import de.danoeh.antennapod.event.PlayerErrorEvent;
+import de.danoeh.antennapod.event.StreamingConfirmationEvent;
 import de.danoeh.antennapod.event.playback.SleepTimerUpdatedEvent;
 import de.danoeh.antennapod.playback.service.Media3PlaybackService;
 import dev.keitai.devkit.menu.EvenRowMenuAdapter;
@@ -29,8 +36,10 @@ import java.util.Locale;
 import static de.danoeh.antennapod.ui.i18n.R.string.keitai_connecting;
 import static de.danoeh.antennapod.ui.i18n.R.string.keitai_nothing_playing;
 import static de.danoeh.antennapod.ui.i18n.R.string.keitai_paused;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_playback_error;
 import static de.danoeh.antennapod.ui.i18n.R.string.keitai_playback_status;
 import static de.danoeh.antennapod.ui.i18n.R.string.keitai_playing;
+import static de.danoeh.antennapod.ui.i18n.R.string.keitai_streaming_blocked;
 
 public class NowPlayingActivity extends KeitaiActivity {
 
@@ -72,21 +81,64 @@ public class NowPlayingActivity extends KeitaiActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        KeitaiDiagnostics.record("np_start", "");
         EventBus.getDefault().register(this);
         SessionToken token = new SessionToken(this, new ComponentName(this, Media3PlaybackService.class));
         controllerFuture = new MediaController.Builder(this, token).buildAsync();
         controllerFuture.addListener(() -> {
             try {
                 controller = controllerFuture.get();
+                KeitaiDiagnostics.record("controller_connected", KeitaiDiagnostics.describePlayer(controller));
+                if (controller.getPlayerError() != null) {
+                    KeitaiDiagnostics.recordError("controller_pending_error",
+                            KeitaiDiagnostics.describePlayer(controller), controller.getPlayerError());
+                }
                 controller.addListener(new Player.Listener() {
+                    @Override
+                    public void onPlaybackStateChanged(int playbackState) {
+                        KeitaiDiagnostics.record("player_state", KeitaiDiagnostics.describePlayer(controller));
+                    }
+
+                    @Override
+                    public void onIsPlayingChanged(boolean isPlaying) {
+                        KeitaiDiagnostics.record("player_is_playing", KeitaiDiagnostics.describePlayer(controller));
+                    }
+
+                    @Override
+                    public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                        KeitaiDiagnostics.record("player_pwr",
+                                "reason=" + reason + " " + KeitaiDiagnostics.describePlayer(controller));
+                    }
+
+                    @Override
+                    public void onPlaybackSuppressionReasonChanged(int playbackSuppressionReason) {
+                        KeitaiDiagnostics.record("player_suppression",
+                                "reason=" + playbackSuppressionReason + " "
+                                        + KeitaiDiagnostics.describePlayer(controller));
+                    }
+
+                    @Override
+                    public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
+                        KeitaiDiagnostics.record("player_media_transition",
+                                "reason=" + reason + " " + KeitaiDiagnostics.describePlayer(controller));
+                    }
+
+                    @Override
+                    public void onPlayerError(@NonNull PlaybackException error) {
+                        KeitaiDiagnostics.recordError("player_error",
+                                KeitaiDiagnostics.describePlayer(controller), error);
+                    }
+
                     @Override
                     public void onEvents(Player player, Player.Events events) {
                         render();
+                        updateControls();
                     }
                 });
                 render();
+                updateControls();
             } catch (Exception e) {
-                e.printStackTrace();
+                KeitaiDiagnostics.recordError("controller_connect_error", "", e);
             }
         }, MoreExecutors.directExecutor());
     }
@@ -99,20 +151,37 @@ public class NowPlayingActivity extends KeitaiActivity {
 
     private void updateControls() {
         boolean playing = controller != null && controller.isPlaying();
-        controls.set(0, playing ? "⏸  Pause" : "▶  Play");
+        String playLabel = playing ? "⏸  Pause" : "▶  Play";
+        String sleepLabel;
         if (sleepTimerMillis > 0) {
             long minutes = (sleepTimerMillis + 59_999) / 60_000;
-            controls.set(3, "⏰  Sleeps in " + minutes + " min");
+            sleepLabel = "⏰  Sleeps in " + minutes + " min";
         } else {
-            controls.set(3, "⏰  Sleep timer");
+            sleepLabel = "⏰  Sleep timer";
         }
+        if (playLabel.equals(controls.get(0)) && sleepLabel.equals(controls.get(3))) {
+            return;
+        }
+        controls.set(0, playLabel);
+        controls.set(3, sleepLabel);
         controlsAdapter.submitItems(controls);
+        KeitaiDiagnostics.recordAdapterSubmit("play=" + playLabel + " sleep=" + sleepLabel);
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void onSleepTimerUpdated(SleepTimerUpdatedEvent event) {
         sleepTimerMillis = (event.isOver() || event.isCancelled()) ? -1 : event.getMillisTimeLeft();
         updateControls();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onPlayerError(PlayerErrorEvent event) {
+        Toast.makeText(this, getString(keitai_playback_error, event.getMessage()), Toast.LENGTH_LONG).show();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onStreamingConfirmation(StreamingConfirmationEvent event) {
+        Toast.makeText(this, keitai_streaming_blocked, Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -124,6 +193,7 @@ public class NowPlayingActivity extends KeitaiActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        KeitaiDiagnostics.record("np_stop", KeitaiDiagnostics.describePlayer(controller));
         EventBus.getDefault().unregister(this);
         handler.removeCallbacks(ticker);
         if (controllerFuture != null) {
@@ -137,10 +207,14 @@ public class NowPlayingActivity extends KeitaiActivity {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (controller != null) {
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-                controller.seekTo(Math.max(0, controller.getCurrentPosition() - SEEK_MS));
+                long target = Math.max(0, controller.getCurrentPosition() - SEEK_MS);
+                KeitaiDiagnostics.record("key_seek", "dir=back target=" + target);
+                controller.seekTo(target);
                 return true;
             } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                controller.seekTo(controller.getCurrentPosition() + SEEK_MS);
+                long target = controller.getCurrentPosition() + SEEK_MS;
+                KeitaiDiagnostics.record("key_seek", "dir=fwd target=" + target);
+                controller.seekTo(target);
                 return true;
             }
         }
@@ -148,6 +222,8 @@ public class NowPlayingActivity extends KeitaiActivity {
     }
 
     private void onControl(int position) {
+        KeitaiDiagnostics.record("np_control",
+                "row=" + position + " " + KeitaiDiagnostics.describePlayer(controller));
         if (position == 3) {
             startActivity(new Intent(this, SleepTimerActivity.class));
             return;
@@ -159,6 +235,10 @@ public class NowPlayingActivity extends KeitaiActivity {
             if (controller.isPlaying()) {
                 controller.pause();
             } else {
+                if (controller.getPlaybackState() == Player.STATE_IDLE && controller.getMediaItemCount() > 0) {
+                    KeitaiDiagnostics.record("np_recover_idle", KeitaiDiagnostics.describePlayer(controller));
+                    controller.prepare();
+                }
                 controller.play();
             }
         } else if (position == 1) {

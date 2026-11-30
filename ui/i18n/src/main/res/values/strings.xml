@@ -1065,6 +1065,8 @@
     <string name="keitai_playback_status" tools:ignore="UnusedResources">%1$s / %2$s · %3$s</string>
     <string name="keitai_settings" tools:ignore="UnusedResources">Settings</string>
     <string name="keitai_sleep_timer" tools:ignore="UnusedResources">Sleep timer</string>
+    <string name="keitai_playback_error" tools:ignore="UnusedResources">Playback error: %1$s</string>
+    <string name="keitai_streaming_blocked" tools:ignore="UnusedResources">Streaming blocked</string>
 
     <!-- WearOS specific strings (unused in main app module, so we need to suppress the warnings) -->
     <string name="wearos_connected_to" tools:ignore="UnusedResources">Connected to %s</string>
